@@ -24,6 +24,10 @@ phone, and no audio is saved.
   all, Cut, Copy, Paste and Undo (the keyboard's own key sequences, the same as
   its cursor-mode toolbar). Typing brings the suggestions back in their place.
 
+| Ready: edit buttons and the microphone | Dictating |
+|---|---|
+| ![The keyboard with Select all, Cut, Copy, Paste, Undo and a microphone in its suggestion bar](docs/keyboard.png) | ![The suggestion bar while listening: cancel, "Listening…", and a red microphone](docs/listening.png) |
+
 Needs root (SSH or a terminal with sudo), because it adds to the system
 keyboard. Tested on a Pixel 3a XL, Ubuntu Touch 24.04-2.x.
 
