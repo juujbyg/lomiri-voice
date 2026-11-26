@@ -28,6 +28,7 @@ USER_NAME=phablet
 UNIT=maliit-server.service
 DROPIN_DIR=/run/systemd/user/$UNIT.d
 DEFAULT_LANGS="en es"
+VERSION=0.1.0
 FILES="lomiri-voice.sh make-keyboard.py models.py models.json README.md NOTICE
        engine/voice_engine.py engine/libvosk.so engine/libatomic.so.1
        LomiriVoice/libLomiriVoice.so LomiriVoice/qmldir LomiriVoice/VoiceBar.qml"
@@ -173,6 +174,7 @@ remove)
     python3 -I "$DIR/models.py" remove "$2" "$DIR/models"
     ;;
 status)
+    echo "Lomiri Voice $VERSION"
     if [ -f "$BOOT_UNIT" ]; then echo "installed (starts at boot)"; else echo "not installed for boot"; fi
     if mounted; then echo "keyboard: on"; else echo "keyboard: off (stock)"; fi
     [ -f "$DIR/models.py" ] && { echo "languages:"; python3 -I "$DIR/models.py" list "$DIR/models"; }

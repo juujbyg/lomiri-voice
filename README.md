@@ -29,12 +29,31 @@ keyboard. Tested on a Pixel 3a XL, Ubuntu Touch 24.04-2.x.
 
 ## Install
 
-Copy this folder to the phone and run:
+You need Ubuntu Touch 24.04 (tested on 24.04-2.x), the Terminal app (it comes
+with the phone) and a passcode, because `sudo` asks for it. If you have none,
+set one in System Settings > Security & Privacy > Lock security.
 
-    sudo ./lomiri-voice.sh install        # downloads English and Spanish (~80 MB)
-    sudo ./lomiri-voice.sh add fr         # more languages
-    ./lomiri-voice.sh status
-    sudo /userdata/lomiri-voice/lomiri-voice.sh uninstall
+Open the Terminal app and type these lines, one at a time:
+
+    cd ~
+    wget https://github.com/juujbyg/lomiri-voice/releases/download/v0.1.0/lomiri-voice-0.1.0.tar.gz
+    sha256sum lomiri-voice-0.1.0.tar.gz
+    tar xf lomiri-voice-0.1.0.tar.gz && cd lomiri-voice-0.1.0
+    sudo ./lomiri-voice.sh install
+
+`sha256sum` prints a long code: it must match the one on the release page,
+which proves the download wasn't changed. `install` downloads English and
+Spanish (about 80 MB) and turns the keyboard microphone on. Open any app with
+a text field to try it.
+
+Other languages (the keyboard needs the same language, in System Settings >
+Keyboard): `sudo /userdata/lomiri-voice/lomiri-voice.sh add fr`. The codes
+are ar ca cs de en es fa fr it ja ka ko nl pl pt ru tr uk zh.
+
+    /userdata/lomiri-voice/lomiri-voice.sh status          # what's installed
+    sudo /userdata/lomiri-voice/lomiri-voice.sh off        # stock keyboard until the next restart
+    sudo /userdata/lomiri-voice/lomiri-voice.sh remove fr  # drop a language
+    sudo /userdata/lomiri-voice/lomiri-voice.sh uninstall  # remove everything
 
 The read-only system is never changed. At each start, the keyboard's own
 `Keyboard.qml` is copied to `/run`, one Loader is added to its suggestion bar,
