@@ -23,7 +23,8 @@ def check(cond, what):
 out = mk.patch(stock)
 check(out.count("Loader {") == 1 and mk.MARK in out, "one Loader added")
 check(out.count(mk.DEFAULT_URL) == 1, "VoiceBar URL present")
-check(out.replace(mk.LOADER % (mk.MARK, mk.DEFAULT_URL), mk.ANCHOR) == stock, "nothing else changed")
+check(out.replace(mk.LOADER % (mk.MARK, mk.DEFAULT_URL), mk.ANCHOR).replace(mk.RIBBON_NEW % mk.MARK, mk.RIBBON) == stock, "nothing else changed")
+check("voiceBarLoader.item.wantsRibbon" in out, "suggestion bar follows the microphone")
 check(out.count("{") - out.count("}") == stock.count("{") - stock.count("}"), "braces balanced")
 for bad, what in [(out, "already patched"),
                   (stock.replace("WordRibbon {", "WordRibbonX {"), "changed WordRibbon"),

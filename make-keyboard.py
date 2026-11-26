@@ -3,7 +3,8 @@
 
     make-keyboard.py <original Keyboard.qml> <output> [VoiceBar.qml URL]
 
-Adds one Loader to the suggestion bar (WordRibbon). The Loader shows
+Adds one Loader to the suggestion bar (WordRibbon), and lets the bar show
+where word suggestions are off when the microphone can be used there. The Loader shows
 VoiceBar.qml from Lomiri Voice's own folder; if that file or its plugin is
 missing, the Loader stays empty and the keyboard works as before. If the
 original doesn't look exactly as expected, nothing is written and the exit
@@ -14,6 +15,11 @@ import sys
 DEFAULT_URL = "file:///userdata/lomiri-voice/qml/LomiriVoice/VoiceBar.qml"
 MARK = "// lomiri-voice"
 
+RIBBON = """        property bool wordribbon_visible: maliit_word_engine.enabled
+"""
+RIBBON_NEW = """        property bool wordribbon_visible: maliit_word_engine.enabled || (voiceBarLoader.item !== null && voiceBarLoader.item.wantsRibbon === true) %s
+"""
+
 ANCHOR = """                    onHeightChanged: fullScreenItem.reportKeyboardVisibleRect();
                 }
                 //TODO: Sets the theme for all UITK components used in the OSK."""
@@ -21,6 +27,7 @@ ANCHOR = """                    onHeightChanged: fullScreenItem.reportKeyboardVi
 LOADER = """                    onHeightChanged: fullScreenItem.reportKeyboardVisibleRect();
 
                     Loader { %s
+                        id: voiceBarLoader
                         objectName: "voiceBarLoader"
                         anchors.fill: parent
                         z: 2
@@ -38,6 +45,10 @@ def patch(text, url=DEFAULT_URL):
         raise ValueError("the WordRibbon block isn't as expected")
     if text.count("WordRibbon {") != 1:
         raise ValueError("expected one WordRibbon")
+    if text.count(RIBBON) != 1:
+        raise ValueError("the suggestion bar's visibility isn't as expected")
+    # The bar also shows (for the microphone) where word suggestions are off.
+    text = text.replace(RIBBON, RIBBON_NEW % MARK)
     return text.replace(ANCHOR, LOADER % (MARK, url))
 
 

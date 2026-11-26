@@ -18,10 +18,27 @@ Item {
     readonly property var theme: keyboard ? keyboard.theme : null
     readonly property string language: maliit_input_method.activeLanguage
     readonly property string lang2: language.substring(0, 2).toLowerCase()
-    // Free text and web address/search fields only; the suggestion bar (and so
-    // this) is already hidden in password, number and phone fields.
+    // Free text and web address/search fields only, never password fields.
     readonly property bool fieldOk: maliit_input_method.contentType === 0 || maliit_input_method.contentType === 4
-    readonly property bool usable: fieldOk && VoiceTyping.supports(language)
+    property bool hidden: true          // a password field; asked again whenever the field may have changed
+    readonly property bool usable: fieldOk && !hidden && VoiceTyping.supports(language)
+    // Keyboard.qml shows the suggestion bar for this even where suggestions are off.
+    readonly property bool wantsRibbon: usable
+    function checkField() {
+        hidden = VoiceTyping.hiddenField(maliit_input_method)
+        console.log("lomiri-voice: field type " + maliit_input_method.contentType + (hidden ? " (hidden text)" : "")
+                    + ", suggestions " + (maliit_word_engine.enabled ? "on" : "off"))
+    }
+    Component.onCompleted: checkField()
+    Connections {
+        target: maliit_input_method
+        onContentTypeChanged: bar.checkField()
+        onKeyboardReset: bar.checkField()
+    }
+    Connections {
+        target: maliit_word_engine
+        onEnabledChanged: bar.checkField()
+    }
     readonly property bool active: VoiceTyping.state !== "idle"
     property string message: ""
 
@@ -78,7 +95,12 @@ Item {
     // language is switched.
     Connections {
         target: maliit_geometry
-        onShownChanged: if (!maliit_geometry.shown) VoiceTyping.cancel()
+        onShownChanged: {
+            if (!maliit_geometry.shown) { VoiceTyping.cancel(); return }
+            bar.checkField()
+            reportTimer.restart()
+            snapIdle.restart()
+        }
     }
     onUsableChanged: if (!usable) VoiceTyping.cancel()
     onLanguageChanged: VoiceTyping.cancel()

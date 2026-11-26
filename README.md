@@ -11,9 +11,9 @@ phone, and no audio is saved.
   "new line" / "coma", "punto", "signo de interrogación", "punto y aparte".
 - It stops by itself after 3.5 s without new words, or when you tap the red
   button. The × cancels the words that aren't final yet.
-- The microphone shows only where the keyboard shows word suggestions, so
-  never in password, PIN, number or phone fields. If you turned word
-  suggestions off (System Settings > Keyboard), turn them back on to see it.
+- The microphone shows in text, search and address fields, also where word suggestions are off, and
+  never in password, PIN, number or phone fields (password fields are
+  recognised by their hidden-text flag).
 
 Needs root (SSH or a terminal with sudo), because it adds to the system
 keyboard. Tested on a Pixel 3a XL, Ubuntu Touch 24.04-2.x.

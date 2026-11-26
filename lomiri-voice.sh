@@ -16,7 +16,7 @@
 # this doesn't know, nothing is mounted and the stock keyboard stays.
 # The microphone shows only where the keyboard shows word suggestions, so not
 # in password, number or phone fields; turn on Settings > Keyboard > Word
-# suggestions to see it.
+# shown for it even where word suggestions are off.
 set -u
 
 HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)

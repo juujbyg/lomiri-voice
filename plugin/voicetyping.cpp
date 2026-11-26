@@ -64,6 +64,17 @@ public:
         return available() && !code.isEmpty() && QDir(modelPath(code)).exists();
     }
 
+    // True for password fields (and when the field can't be asked): no microphone there.
+    Q_INVOKABLE bool hiddenField(QObject *inputMethod) const
+    {
+        MAbstractInputMethodHost *h = host(inputMethod);
+        if (!h)
+            return true;
+        bool valid = false;
+        const bool hidden = h->hiddenText(valid);
+        return valid ? hidden : false;
+    }
+
     Q_INVOKABLE bool showText(QObject *inputMethod, const QString &text)
     {
         MAbstractInputMethodHost *h = host(inputMethod);
