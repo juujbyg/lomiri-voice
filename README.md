@@ -5,15 +5,24 @@ appear in whatever app you're typing in, as you speak. Recognition runs on the
 phone with [Vosk](https://alphacephei.com/vosk/); no audio or text leaves the
 phone, and no audio is saved.
 
-- Languages: English, Spanish, French, German, Italian, Portuguese, Catalan,
-  Dutch (one small model each, 32–50 MB). It follows the keyboard's language.
-- Say punctuation in English or Spanish: "comma", "period", "question mark",
-  "new line" / "coma", "punto", "signo de interrogación", "punto y aparte".
+- 19 languages, one small model each (31–143 MB): English, Spanish, French,
+  German, Italian, Portuguese, Catalan, Dutch, Russian, Polish, Czech, Turkish,
+  Ukrainian, Arabic, Persian, Japanese, Korean, Chinese and Georgian. It follows
+  the keyboard's language. All 19 together take 2.2 GB unpacked.
+- Say punctuation in English, Spanish, French, German, Italian, Portuguese and
+  Russian: "comma", "period", "question mark", "new line" / "coma", "punto",
+  "signo de interrogación", "punto y aparte" / "virgule", "point
+  d'interrogation" / "Komma", "Fragezeichen"…
+- The models write lowercase; only sentence starts and English "I" get a
+  capital, so German nouns stay lowercase. Chinese and Japanese get no spaces.
 - It stops by itself after 3.5 s without new words, or when you tap the red
   button. The × cancels the words that aren't final yet.
 - The microphone shows in text, search and address fields, also where word suggestions are off, and
   never in password, PIN, number or phone fields (password fields are
   recognised by their hidden-text flag).
+- Edit buttons: when the suggestion bar has no suggestions, it shows Select
+  all, Cut, Copy, Paste and Undo (the keyboard's own key sequences, the same as
+  its cursor-mode toolbar). Typing brings the suggestions back in their place.
 
 Needs root (SSH or a terminal with sudo), because it adds to the system
 keyboard. Tested on a Pixel 3a XL, Ubuntu Touch 24.04-2.x.
@@ -65,5 +74,10 @@ Measured on the Pixel 3a (Snapdragon 670), 10.5 s Spanish sentence:
     wsl sh plugin/build.sh                # the QML plugin, in the clickable arm64 image
     python3 -I tests/formatter_test.py    # text formatting
     python3 -I tests/patch_test.py        # the Keyboard.qml patch
+
+On the phone (root, unlocked): `tests/run-all.sh` dictates through the real
+keyboard (virtual microphone, real microphone, cancel, closing, password
+fields, edit buttons, French), and `tests/models-check.sh` loads every
+installed model.
 
 Licence: GPL-3.0. Bundled parts are listed in `NOTICE`.

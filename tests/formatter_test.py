@@ -33,6 +33,13 @@ check(F("fr", True, True).format("bonjour tout le monde"), " Bonjour tout le mon
 check(F("es", True, False).format("punto y aparte"), ".\n", "es punto y aparte")
 check(F("es", True, False).format("qué bien exclamación"), "¡Qué bien!", "es exclamation")
 
+check(F("fr", True, False).format("bonjour virgule ça va point d'interrogation"), "Bonjour, ça va?", "fr punctuation")
+check(F("de", True, False).format("hallo komma wie geht es fragezeichen"), "Hallo, wie geht es?", "de punctuation")
+check(F("pt", True, False).format("olá vírgula tudo bem ponto de interrogação"), "Olá, tudo bem?", "pt punctuation")
+check(F("ru", True, False).format("привет запятая как дела вопросительный знак"), "Привет, как дела?", "ru punctuation")
+check(F("zh", True, True).format("你好 世界"), "你好世界", "zh: no spaces, even after earlier text")
+check(F("ja", True, False).format("こんにちは 世界"), "こんにちは世界", "ja: no spaces")
+
 # Commit keeps the state between parts; partials don't.
 f = F("en", True, False)
 check(f.format("hello there"), "Hello there", "partial")

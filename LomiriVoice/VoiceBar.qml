@@ -22,8 +22,12 @@ Item {
     readonly property bool fieldOk: maliit_input_method.contentType === 0 || maliit_input_method.contentType === 4
     property bool hidden: true          // a password field; asked again whenever the field may have changed
     readonly property bool usable: fieldOk && !hidden && VoiceTyping.supports(language)
-    // Keyboard.qml shows the suggestion bar for this even where suggestions are off.
-    readonly property bool wantsRibbon: usable
+    // Keyboard.qml shows the suggestion bar for this even where suggestions are off
+    // (for the edit buttons, and the microphone where the language has a model).
+    readonly property bool wantsRibbon: fieldOk && !hidden
+    // Word suggestions on screen right now; the edit buttons use the bar when there are none.
+    Repeater { id: suggestions; model: maliit_wordribbon; delegate: Item {} }
+    readonly property bool barFree: suggestions.count === 0
     function checkField() {
         hidden = VoiceTyping.hiddenField(maliit_input_method)
         console.log("lomiri-voice: field type " + maliit_input_method.contentType + (hidden ? " (hidden text)" : "")
@@ -44,9 +48,23 @@ Item {
 
     readonly property var strings: ({
         "en": { listening: "Listening…", starting: "Starting…", stopping: "Finishing…",
-                nothing: "Didn't catch anything", failed: "Voice typing failed: " },
+                nothing: "Didn't catch anything", failed: "Voice typing failed: ", copied: "Copied", cut: "Cut" },
         "es": { listening: "Escuchando…", starting: "Preparando…", stopping: "Terminando…",
-                nothing: "No he oído nada", failed: "Error del dictado: " }
+                nothing: "No he oído nada", failed: "Error del dictado: ", copied: "Copiado", cut: "Cortado" },
+        "fr": { listening: "J'écoute…", starting: "Démarrage…", stopping: "Je termine…",
+                nothing: "Rien entendu", failed: "Échec de la dictée : ", copied: "Copié", cut: "Coupé" },
+        "de": { listening: "Ich höre zu…", starting: "Starte…", stopping: "Beende…",
+                nothing: "Nichts gehört", failed: "Diktat fehlgeschlagen: ", copied: "Kopiert", cut: "Ausgeschnitten" },
+        "it": { listening: "Ascolto…", starting: "Avvio…", stopping: "Termino…",
+                nothing: "Non ho sentito nulla", failed: "Dettatura non riuscita: ", copied: "Copiato", cut: "Tagliato" },
+        "pt": { listening: "A ouvir…", starting: "A iniciar…", stopping: "A terminar…",
+                nothing: "Não ouvi nada", failed: "O ditado falhou: ", copied: "Copiado", cut: "Cortado" },
+        "ca": { listening: "Escoltant…", starting: "Preparant…", stopping: "Acabant…",
+                nothing: "No he sentit res", failed: "Error del dictat: ", copied: "Copiat", cut: "Retallat" },
+        "nl": { listening: "Luisteren…", starting: "Starten…", stopping: "Afronden…",
+                nothing: "Niets gehoord", failed: "Dicteren mislukt: ", copied: "Gekopieerd", cut: "Geknipt" },
+        "ru": { listening: "Слушаю…", starting: "Запуск…", stopping: "Завершаю…",
+                nothing: "Ничего не услышал", failed: "Ошибка диктовки: ", copied: "Скопировано", cut: "Вырезано" }
     })
     function tr(key) { return (strings[lang2] || strings["en"])[key] }
 
@@ -115,6 +133,8 @@ Item {
     }
     Timer { id: snapIdle; interval: 800; onTriggered: bar.snapshot("idle") }
     Timer { id: snapListening; interval: 2500; onTriggered: bar.snapshot("listening") }
+    Timer { id: snapTyping; interval: 800; onTriggered: bar.snapshot("typing") }
+    onBarFreeChanged: if (!barFree && VoiceTyping.snapshotDir !== "") snapTyping.restart()
     Connections {
         target: VoiceTyping
         onStateChanged: if (VoiceTyping.state === "listening") snapListening.restart()
@@ -125,7 +145,61 @@ Item {
     }
 
     onMessageChanged: if (message !== "") messageTimer.restart()
-    Timer { id: messageTimer; interval: 2500; onTriggered: bar.message = "" }
+    Timer { id: messageTimer; interval: bar.message.length < 16 ? 1200 : 2500; onTriggered: bar.message = "" }
+
+    // Edit buttons in the empty bar (no suggestions showing). They use the
+    // keyboard's own key sequences, the same ones as its cursor-mode toolbar.
+    readonly property var editActions: [
+        { icon: "edit-select-all", run: function () { keyboard.selectAll() } },
+        { icon: "edit-cut", run: function () { keyboard.cut(); bar.message = bar.tr("cut") } },
+        { icon: "edit-copy", run: function () { keyboard.copy(); bar.message = bar.tr("copied") } },
+        { icon: "edit-paste", run: function () { keyboard.paste() } },
+        { icon: "undo", run: function () { keyboard.undo() } }
+    ]
+    Row {
+        id: editRow
+        objectName: "voiceEditButtons"
+        visible: bar.wantsRibbon && bar.barFree && !bar.active && bar.message === "" && bar.keyboard !== null
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom
+                  right: micButton.visible ? micButton.left : parent.right }
+        Repeater {
+            id: editButtons
+            model: bar.editActions.length
+            delegate: Rectangle {
+                width: editRow.width / bar.editActions.length
+                height: editRow.height
+                color: editArea.pressed && bar.theme ? bar.theme.charKeyPressedColor : "transparent"
+                Icon {
+                    anchors.centerIn: parent
+                    width: units.gu(2.4); height: width
+                    name: bar.editActions[index].icon
+                    color: bar.theme ? bar.theme.fontColor : "black"
+                }
+                MouseArea {
+                    id: editArea
+                    anchors.fill: parent
+                    onClicked: {
+                        if (bar.keyboard) bar.keyboard.keyFeedback()
+                        bar.editActions[index].run()
+                    }
+                }
+            }
+        }
+        // For tests: where the buttons are (select all, cut, copy, paste, undo).
+        function report() {
+            if (!visible || height <= 0 || editButtons.count === 0) return
+            var xs = []
+            for (var i = 0; i < editButtons.count; i++) {
+                var it = editButtons.itemAt(i)
+                xs.push(Math.round(it.mapToItem(null, it.width / 2, 0).x))
+            }
+            var y = Math.round(mapToItem(null, 0, height / 2).y)
+            console.log("lomiri-voice: edit buttons at y " + y + " x " + xs.join(","))
+        }
+        onVisibleChanged: editReportTimer.restart()
+        onWidthChanged: editReportTimer.restart()
+        Timer { id: editReportTimer; interval: 700; onTriggered: editRow.report() }
+    }
 
     // Idle: the microphone button at the right end of the suggestions.
     Rectangle {

@@ -12,11 +12,16 @@ REALMIC=1 WAIT=10 sh e2e-test.sh jfk.wav "your country" | grep -E "field|PASS|FA
 echo "== 3 Spanish"
 OLD_LANGS=$($U gsettings get com.lomiri.keyboard.maliit enabled-languages)
 OLD_ACTIVE=$($U gsettings get com.lomiri.keyboard.maliit active-language)
-$U gsettings set com.lomiri.keyboard.maliit enabled-languages "['emoji', 'en', 'es']"
+$U gsettings set com.lomiri.keyboard.maliit enabled-languages "['emoji', 'en', 'es', 'fr']"
 $U gsettings set com.lomiri.keyboard.maliit active-language "es"
 sleep 1
 sh e2e-test.sh es-punct.wav "? Nos vemos" | grep -E "field|PASS|FAIL"
 sh e2e-test.sh es.wav "cafetería de la plaza" | grep -E "field|PASS|FAIL"
+# fr-punct.wav: made with Pico TTS ("Bonjour virgule ça va point d'interrogation").
+if [ -f fr-punct.wav ]; then
+    $U gsettings set com.lomiri.keyboard.maliit active-language "fr"; sleep 1
+    sh e2e-test.sh fr-punct.wav "Bonjour, ça va?" | grep -E "field|PASS|FAIL"
+fi
 $U gsettings set com.lomiri.keyboard.maliit active-language "$OLD_ACTIVE"
 $U gsettings set com.lomiri.keyboard.maliit enabled-languages "$OLD_LANGS"
 echo "== 4 Cancel with the x after 3 s"
@@ -26,4 +31,6 @@ S=$(since); HIDE=3 sh e2e-test.sh jfk.wav | grep -E "field|engines"; log "$S" | 
 echo "== 6 Password field: no microphone"
 S=$(since); sh e2e-test.sh jfk.wav "" "#password" | grep -E "field|FAIL"
 if log "$S" | grep -q "microphone at\|listening"; then echo "FAIL: microphone shown or used in a password field"; else echo "PASS: no microphone in the password field"; fi
+echo "== 7 Edit buttons"
+sh edit-test.sh | grep -E "PASS|FAIL"
 echo "== keyboard process: $( [ "$(pgrep -x maliit-server)" = "$PID0" ] && echo "same as at start (no crash)" || echo "RESTARTED (crash?)")"

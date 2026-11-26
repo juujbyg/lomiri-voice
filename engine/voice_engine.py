@@ -57,7 +57,33 @@ PUNCTUATION = {
         ("dos puntos", ":"), ("interrogación", "?"), ("exclamación", "!"),
         ("punto", "."), ("coma", ","),
     ],
+    "fr": [
+        ("point d'interrogation", "?"), ("point d'exclamation", "!"), ("point virgule", ";"),
+        ("nouvelle ligne", "\n"), ("à la ligne", "\n"), ("deux points", ":"),
+        ("virgule", ","), ("point", "."),
+    ],
+    "de": [
+        ("neue zeile", "\n"), ("neuer absatz", "\n\n"), ("fragezeichen", "?"),
+        ("ausrufezeichen", "!"), ("doppelpunkt", ":"), ("semikolon", ";"),
+        ("komma", ","), ("punkt", "."),
+    ],
+    "it": [
+        ("punto interrogativo", "?"), ("punto esclamativo", "!"), ("punto e virgola", ";"),
+        ("nuova riga", "\n"), ("a capo", "\n"), ("due punti", ":"),
+        ("virgola", ","), ("punto", "."),
+    ],
+    "pt": [
+        ("ponto de interrogação", "?"), ("ponto de exclamação", "!"), ("ponto e vírgula", ";"),
+        ("ponto final", "."), ("nova linha", "\n"), ("dois pontos", ":"),
+        ("vírgula", ","), ("ponto", "."),
+    ],
+    "ru": [
+        ("вопросительный знак", "?"), ("восклицательный знак", "!"), ("новая строка", "\n"),
+        ("точка с запятой", ";"), ("двоеточие", ":"), ("запятая", ","), ("точка", "."),
+    ],
 }
+# Languages written without spaces between words.
+NO_SPACES = {"zh", "ja"}
 SENTENCE_END = ".!?"
 ENGLISH_I = {"i": "I", "i'm": "I'm", "i'll": "I'll", "i've": "I've", "i'd": "I'd"}
 
@@ -72,6 +98,9 @@ class Formatter:
         self.cap = sentence_start
         self.space = need_space
         self.phrases = [(p.split(), s) for p, s in PUNCTUATION.get(lang, [])]
+        self.joiner = "" if lang in NO_SPACES else " "
+        if lang in NO_SPACES:
+            self.space = False
 
     def _items(self, words):
         i = 0
@@ -92,7 +121,7 @@ class Formatter:
         for word, sym in self._items(raw.split()):
             if word is not None:
                 if space:
-                    out += " "
+                    out += self.joiner
                 if self.lang == "en":
                     word = ENGLISH_I.get(word, word)
                 if cap:
@@ -114,6 +143,8 @@ class Formatter:
                 else:
                     out += ch
                     space = True
+        if self.lang in NO_SPACES:
+            space = False
         if commit:
             self.cap, self.space = cap, space
         return out
