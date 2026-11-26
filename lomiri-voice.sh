@@ -14,9 +14,9 @@
 # Keyboard.qml is copied to /run with one Loader added to its suggestion bar,
 # and mounted over the original. If the keyboard's file has changed in a way
 # this doesn't know, nothing is mounted and the stock keyboard stays.
-# The microphone shows only where the keyboard shows word suggestions, so not
-# in password, number or phone fields; turn on Settings > Keyboard > Word
-# shown for it even where word suggestions are off.
+# The microphone shows in text, search and address fields, never in password
+# (hidden text), number or phone fields; the suggestion bar is shown for it even
+# where word suggestions are off.
 set -u
 
 HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
