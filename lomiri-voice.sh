@@ -136,7 +136,7 @@ WantedBy=multi-user.target
 EOF
     systemctl daemon-reload
     systemctl enable lomiri-voice.service >/dev/null 2>&1
-    systemctl start lomiri-voice.service
+    systemctl restart lomiri-voice.service   # restart: a unit left active would skip the mount
     if session_up; then
         local_since=$(date "+%Y-%m-%d %H:%M:%S")
         restart_keyboard
@@ -152,7 +152,7 @@ EOF
     ;;
 uninstall)
     need_root uninstall
-    systemctl disable lomiri-voice.service >/dev/null 2>&1
+    systemctl disable --now lomiri-voice.service >/dev/null 2>&1
     rm -f "$BOOT_UNIT"; systemctl daemon-reload
     do_unmount
     session_up && restart_keyboard
