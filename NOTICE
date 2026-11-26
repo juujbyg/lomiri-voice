@@ -1,0 +1,8 @@
+Lomiri Voice bundles or downloads these components:
+
+- Vosk API 0.3.45 (libvosk.so, aarch64 build from https://github.com/alphacep/vosk-api/releases,
+  vosk-linux-aarch64-0.3.45.zip, SHA-256 45e95d37755deb07568e79497d7feba8c03aee5a9e071df29961aa023fd94541).
+  Apache License 2.0. Includes Kaldi (Apache 2.0) and OpenFst (Apache 2.0).
+- libatomic.so.1 from GCC (Ubuntu 24.04 arm64), GPL 3 with the GCC Runtime Library Exception.
+- Speech models, downloaded on the phone when a language is added: Vosk small models by
+  Alpha Cephei (https://alphacephei.com/vosk/models), Apache License 2.0. Pinned by SHA-256 in models.json.
