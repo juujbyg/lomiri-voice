@@ -117,6 +117,7 @@ Item {
             if (!maliit_geometry.shown) { VoiceTyping.cancel(); return }
             bar.checkField()
             reportTimer.restart()
+            editReportTimer.restart()
             snapIdle.restart()
         }
     }

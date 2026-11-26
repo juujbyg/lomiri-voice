@@ -2,16 +2,12 @@
 // text whenever it changes, and the keyboard's rectangle once it shows.
 import QtQuick 2.12
 import Lomiri.Components 1.3
+import "seed.js" as Seed     // written by the test: var text = "<seed>"
 
 MainView {
     width: units.gu(45); height: units.gu(80)
-    property string seed: ""
-    Component.onCompleted: {
-        var x = new XMLHttpRequest()
-        x.open("GET", "seed", false)
-        try { x.send(); seed = x.responseText } catch (e) {}
-        console.log("READY visible=" + Qt.inputMethod.visible)
-    }
+    property string seed: Seed.text
+    Component.onCompleted: console.log("READY visible=" + Qt.inputMethod.visible)
 
     Page {
         anchors.fill: parent

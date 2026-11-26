@@ -8,13 +8,14 @@
 # checks the field's text. The default microphone is restored afterwards.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
+sh "$HERE/unlock.sh" || exit 1
 WAV=$1; WANT=${2:-}; SEED=${3:-}
 U=phablet; UID_=$(id -u $U)
 T=$(mktemp -d /tmp/voice-e2e.XXXXXX)
 as_user() { runuser -u $U -- env XDG_RUNTIME_DIR=/run/user/$UID_ DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$UID_/bus "$@"; }
 
 cp "$HERE/field.qml" "$WAV" "$T/"
-printf '%s' "$SEED" > "$T/seed"; : > "$T/out"
+python3 -I -c 'import json,sys; open(sys.argv[1],"w").write("var text = %s\n" % json.dumps(sys.argv[2]))' "$T/seed.js" "$SEED"; : > "$T/out"
 chown -R $U "$T"
 # A window started straight from a shell gets no touches; launch it as an app.
 APPS=/home/$U/.local/share/applications
@@ -24,7 +25,7 @@ as_user sh -c "cat > $DESKTOP" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Voice typing test
-Exec=sh -c "cd $T && QML_XHR_ALLOW_FILE_READ=1 exec qmlscene $T/field.qml > $T/out 2>&1"
+Exec=sh -c "cd $T && exec qmlscene $T/field.qml > $T/out 2>&1"
 Icon=input-keyboard-symbolic
 Terminal=false
 EOF

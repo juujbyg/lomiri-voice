@@ -1,6 +1,7 @@
 #!/bin/sh
 # All end-to-end cases (root, phone unlocked, Lomiri Voice on). Restores the keyboard languages.
 cd "$(dirname "$0")"
+sh unlock.sh || exit 1
 U="runuser -u phablet -- env XDG_RUNTIME_DIR=/run/user/32011 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/32011/bus"
 since() { date "+%Y-%m-%d %H:%M:%S"; }
 log() { $U journalctl --user -u maliit-server --since "$1" --no-pager -o cat | grep -E "lomiri-voice|Assert" ; }
@@ -30,7 +31,12 @@ echo "== 5 Close the keyboard while dictating"
 S=$(since); HIDE=3 sh e2e-test.sh jfk.wav | grep -E "field|engines"; log "$S" | grep -E "finished|failed"
 echo "== 6 Password field: no microphone"
 S=$(since); sh e2e-test.sh jfk.wav "" "#password" | grep -E "field|FAIL"
-if log "$S" | grep -q "microphone at\|listening"; then echo "FAIL: microphone shown or used in a password field"; else echo "PASS: no microphone in the password field"; fi
+# Only what follows the password field's focus counts: an app left open behind
+# the test window may have had the keyboard (with its microphone) just before.
+AFTER=$(log "$S" | sed -n '/(hidden text)/,$p')
+if [ -z "$AFTER" ]; then echo "FAIL: the password field wasn't recognised"
+elif echo "$AFTER" | grep -q "microphone at\|listening"; then echo "FAIL: microphone shown or used in a password field"
+else echo "PASS: no microphone in the password field"; fi
 echo "== 7 Edit buttons"
 sh edit-test.sh | grep -E "PASS|FAIL"
 echo "== keyboard process: $( [ "$(pgrep -x maliit-server)" = "$PID0" ] && echo "same as at start (no crash)" || echo "RESTARTED (crash?)")"

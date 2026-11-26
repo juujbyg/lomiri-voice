@@ -62,7 +62,23 @@ def unpack(zpath, m, into):
             total += info.file_size
         if total > m["unpacked"]:
             raise RuntimeError("the archive unpacks bigger than expected")
-        z.extractall(into)
+        # One member at a time, each path checked again against the target folder.
+        root = os.path.realpath(into)
+        for info in z.infolist():
+            dest = os.path.realpath(os.path.join(root, info.filename))
+            if os.path.commonpath([root, dest]) != root:
+                raise RuntimeError("unsafe path in the archive: %r" % info.filename)
+            if info.is_dir():
+                os.makedirs(dest, exist_ok=True)
+                continue
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with z.open(info) as src, open(dest, "xb") as out:
+                written = 0
+                for block in iter(lambda: src.read(1 << 20), b""):
+                    written += len(block)
+                    if written > info.file_size:
+                        raise RuntimeError("an archive member is bigger than it says")
+                    out.write(block)
     return os.path.join(into, m["folder"])
 
 
